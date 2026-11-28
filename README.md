@@ -4,23 +4,38 @@ A Linux/Docker observability project focused on detecting container-level DNS an
 
 ## Status
 
-Initial scaffold only. Services, alerts, exporters and CI are not yet implemented or deployed.
+Phase 1: Prometheus self-monitoring configuration. External probes, alerts, exporters and CI are not yet implemented. Production deployment has not been verified.
 
-## Planned stack
+## Quick start (Linux host)
 
-- Prometheus and Alertmanager on the host network, with restricted listeners.
-- Blackbox Exporter and a Python network checker in the monitored application's network namespace.
-- Grafana, Node Exporter and cAdvisor for visualization and infrastructure metrics.
-- Telegram notifications and optional external heartbeat monitoring.
+Check available memory, disk space and port 9090 before starting. Docker Engine and Docker Compose v2 are required.
 
-See [architecture](docs/architecture.md) and [security](docs/security.md).
+```sh
+docker compose config --quiet
+docker compose run --rm --no-deps --entrypoint /bin/promtool prometheus check config /etc/prometheus/prometheus.yml
+docker compose up -d prometheus
+docker compose ps
+curl -fsS http://127.0.0.1:9090/-/ready
+curl -fsS 'http://127.0.0.1:9090/api/v1/query?query=up'
+```
+
+Allow at least one scrape interval (30 seconds) for the self-monitoring query to return a sample. Access the UI from your workstation using SSH forwarding:
+
+```sh
+ssh -N -L 9090:127.0.0.1:9090 user@your-server
+```
+
+Then open http://localhost:9090/targets. Do not expose port 9090 publicly.
+
+See [Prometheus setup](docs/prometheus.md), [architecture](docs/architecture.md) and [security](docs/security.md).
 
 ## Roadmap
 
-1. Configure Prometheus, Blackbox Exporter and Alertmanager.
-2. Validate DNS and HTTPS probes from the application network and alert delivery from the host.
-3. Add Grafana, Node Exporter and cAdvisor.
-4. Implement custom Python exporter, tests and configuration validation.
-5. Document incident simulations and deployment.
+1. Prometheus self-monitoring configuration (implemented).
+2. Blackbox Exporter and application-network probes.
+3. Alertmanager and Telegram delivery.
+4. Grafana, Node Exporter and cAdvisor.
+5. Custom Python exporter, tests and configuration validation.
+6. External heartbeat and incident simulations.
 
-Do not deploy this scaffold as-is. Keep real credentials and infrastructure identifiers out of Git.
+Keep real credentials and infrastructure identifiers out of Git.
