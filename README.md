@@ -4,7 +4,7 @@ A Linux/Docker observability project focused on detecting container-level DNS an
 
 ## Status
 
-Phase 1: Prometheus self-monitoring configuration. External probes, alerts, exporters and CI are not yet implemented. Production deployment has not been verified.
+Phase 2: Prometheus self-monitoring and Blackbox application-network probes with local discovery and reconciliation. Blackbox deployment and alert delivery have not yet been verified.
 
 ## Quick start (Linux host)
 
@@ -29,10 +29,14 @@ Then open http://localhost:9090/targets. Do not expose port 9090 publicly.
 
 See [Prometheus setup](docs/prometheus.md), [architecture](docs/architecture.md) and [security](docs/security.md).
 
+## Blackbox Exporter
+
+Follow [Blackbox setup](docs/blackbox.md) to configure the monitored application locally, reconcile the sidecar and verify probes. The main Compose project does not start the sidecar automatically.
+
 ## Roadmap
 
 1. Prometheus self-monitoring configuration (implemented).
-2. Blackbox Exporter and application-network probes.
+2. Blackbox Exporter and application-network probes (configuration implemented; deployment pending).
 3. Alertmanager and Telegram delivery.
 4. Grafana, Node Exporter and cAdvisor.
 5. Custom Python exporter, tests and configuration validation.

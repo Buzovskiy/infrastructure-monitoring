@@ -1,0 +1,6 @@
+{
+  "container": "example-api-container",
+  "network": "",
+  "scope": "application",
+  "dns_resolver": "127.0.0.11:53"
+}

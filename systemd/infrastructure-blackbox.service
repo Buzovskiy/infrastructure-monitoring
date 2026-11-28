@@ -1,0 +1,10 @@
+[Unit]
+Description=Reconcile infrastructure monitoring Blackbox Exporter
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/infrastructure-monitoring
+ExecStart=/usr/bin/python3 /opt/infrastructure-monitoring/scripts/reconcile-blackbox.py
+TimeoutStartSec=5min

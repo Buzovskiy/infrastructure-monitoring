@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodically reconcile Blackbox Exporter network namespace
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

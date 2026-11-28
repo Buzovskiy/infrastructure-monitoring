@@ -4,12 +4,30 @@ modules:
     timeout: 5s
     http:
       preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      fail_if_not_ssl: true
+  telegram_https:
+    prober: http
+    timeout: 5s
+    http:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      follow_redirects: false
+      fail_if_not_ssl: true
+      valid_status_codes: [200, 301, 302, 307, 308, 404]
   tcp_connect:
     prober: tcp
     timeout: 5s
-  dns_example:
+    tcp:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+  dns_telegram:
     prober: dns
     timeout: 5s
     dns:
-      query_name: example.com
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      query_name: api.telegram.org
       query_type: A
+      transport_protocol: udp
+      valid_rcodes: [NOERROR]

@@ -1,0 +1,23 @@
+# Managed by scripts/reconcile-blackbox.py, not by the main Compose project.
+services:
+  blackbox:
+    image: prom/blackbox-exporter:v0.27.0
+    network_mode: "container:${PROBE_CONTAINER_ID:?run the reconciliation script}"
+    restart: "no"
+    command:
+      - --config.file=/config/blackbox.yml
+      - --web.listen-address=${PROBE_IP:?run the reconciliation script}:9115
+    volumes:
+      - ./blackbox.yml:/config/blackbox.yml:ro
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
