@@ -1,6 +1,21 @@
-# Safe placeholder. Configure a local Telegram receiver before deployment.
+# Copy to alertmanager.yml and replace chat_id locally.
 route:
-  receiver: discard
+  receiver: telegram
+  group_by: ['alertname', 'scope']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
 receivers:
-  - name: discard
-# Use a local token file (bot_token_file) and local chat_id for Telegram.
+  - name: telegram
+    telegram_configs:
+      - bot_token_file: /run/secrets/telegram_bot_token
+        chat_id: 0
+        send_resolved: true
+        parse_mode: ''
+        message: |
+          {{ if eq .Status "firing" }}🔴 FIRING{{ else }}🟢 RESOLVED{{ end }} — {{ .GroupLabels.alertname }}
+          Scope: {{ .GroupLabels.scope }}
+          {{ range .Alerts.Firing }}FAILED: {{ .Labels.probe }} {{ .Labels.instance }} — {{ .Annotations.summary }}
+          {{ end }}{{ range .Alerts.Resolved }}RESOLVED: {{ .Labels.probe }} {{ .Labels.instance }} — {{ .Annotations.summary }}
+          {{ end }}

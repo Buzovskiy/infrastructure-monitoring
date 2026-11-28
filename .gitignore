@@ -12,3 +12,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 prometheus/file_sd/*.json
+
+prometheus/alerts/*.local.yml

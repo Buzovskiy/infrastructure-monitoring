@@ -4,7 +4,7 @@ A Linux/Docker observability project focused on detecting container-level DNS an
 
 ## Status
 
-Phase 2: Prometheus self-monitoring and Blackbox application-network probes with local discovery and reconciliation. Blackbox deployment and alert delivery have not yet been verified.
+Phase 3: Prometheus, Blackbox application-network probes and Alertmanager Telegram configuration. Notification delivery requires local configuration and verification.
 
 ## Quick start (Linux host)
 
@@ -33,11 +33,15 @@ See [Prometheus setup](docs/prometheus.md), [architecture](docs/architecture.md)
 
 Follow [Blackbox setup](docs/blackbox.md) to configure the monitored application locally, reconcile the sidecar and verify probes. The main Compose project does not start the sidecar automatically.
 
+## Alertmanager & Telegram
+
+Follow [Alertmanager setup](docs/alertmanager.md) for local credentials, deployment and a synthetic firing/resolved test. No Telegram secrets are committed.
+
 ## Roadmap
 
 1. Prometheus self-monitoring configuration (implemented).
 2. Blackbox Exporter and application-network probes (configuration implemented; deployment pending).
-3. Alertmanager and Telegram delivery.
+3. Alertmanager and Telegram delivery (configuration implemented; delivery verification pending).
 4. Grafana, Node Exporter and cAdvisor.
 5. Custom Python exporter, tests and configuration validation.
 6. External heartbeat and incident simulations.
