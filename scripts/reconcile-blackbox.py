@@ -16,9 +16,14 @@ UNAVAILABLE = "127.0.0.1:1"
 
 
 def docker(*args, env=None, check=True):
-    return subprocess.run(["docker", *args], env=env, check=check,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                          universal_newlines=True, timeout=180)
+    result = subprocess.run(["docker", *args], env=env, check=False,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            universal_newlines=True, timeout=180)
+    if check and result.returncode:
+        raise RuntimeError("Docker command {!r} failed (exit {}): {}".format(
+            result.args, result.returncode,
+            result.stderr.strip() or result.stdout.strip() or "(no output)"))
+    return result
 
 
 def inspect(name):
@@ -89,9 +94,15 @@ def select_ip(container, network):
     return str(address)
 
 
-def current_sidecar(env):
-    result = compose("ps", "-q", "blackbox", env=env)
+def current_sidecar():
+    result = docker("ps", "-a",
+                    "--filter", "label=com.docker.compose.project=" + PROJECT,
+                    "--filter", "label=com.docker.compose.service=blackbox",
+                    "--filter", "label=com.docker.compose.oneoff=False",
+                    "--format", "{{.ID}}")
     ids = result.stdout.split()
+    if len(ids) > 1:
+        raise RuntimeError("Multiple Blackbox sidecars found; inspect manually")
     return inspect(ids[0]) if ids else None
 
 
@@ -101,12 +112,14 @@ def reconcile(cfg):
         app = inspect(cfg["container"])
         if not app or not app["State"]["Running"]:
             publish(cfg, UNAVAILABLE)
-            compose("stop", "blackbox", env=env)
+            old = current_sidecar()
+            if old and old["State"]["Running"]:
+                docker("stop", old["Id"])
             print("Application unavailable; publishing failed scrape targets")
             return
         ip = select_ip(app, cfg.get("network", ""))
         env.update(PROBE_CONTAINER_ID=app["Id"], PROBE_IP=ip)
-        old = current_sidecar(env)
+        old = current_sidecar()
         matches = (old and old["State"]["Running"]
                    and old["HostConfig"]["NetworkMode"] == "container:" + app["Id"]
                    and namespace(old) == namespace(app)
@@ -118,7 +131,7 @@ def reconcile(cfg):
             # Apply changed Compose settings without recreating an unchanged service.
             compose("up", "-d", "--no-deps", "blackbox", env=env)
         fresh = inspect(cfg["container"])
-        sidecar = current_sidecar(env)
+        sidecar = current_sidecar()
         if (not fresh or not fresh["State"]["Running"] or fresh["Id"] != app["Id"]
                 or select_ip(fresh, cfg.get("network", "")) != ip
                 or not sidecar or not sidecar["State"]["Running"]
