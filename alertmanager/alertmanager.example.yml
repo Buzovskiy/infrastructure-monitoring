@@ -1,0 +1,6 @@
+# Safe placeholder. Configure a local Telegram receiver before deployment.
+route:
+  receiver: discard
+receivers:
+  - name: discard
+# Use a local token file (bot_token_file) and local chat_id for Telegram.

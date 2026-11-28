@@ -1,0 +1,7 @@
+# Initial configuration template; scrape jobs and alerting will be added later.
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+rule_files:
+  - alerts/*.yml
+scrape_configs: []
