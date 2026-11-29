@@ -2,7 +2,7 @@ services:
   prometheus:
     image: prom/prometheus:v3.13.5
     network_mode: host
-    restart: unless-stopped
+    restart: always
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
