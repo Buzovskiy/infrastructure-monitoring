@@ -3,7 +3,7 @@ services:
   blackbox:
     image: prom/blackbox-exporter:v0.27.0
     network_mode: "container:${PROBE_CONTAINER_ID:?run the reconciliation script}"
-    restart: "no"
+    restart: unless-stopped
     command:
       - --config.file=/config/blackbox.yml
       - --web.listen-address=${PROBE_IP:?run the reconciliation script}:9115
